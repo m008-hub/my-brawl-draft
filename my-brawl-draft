@@ -1,0 +1,13 @@
+my-brawl-draft/
+├── .github/workflows/build.yml
+├── app/
+│   ├── build.gradle
+│   └── src/main/
+│       ├── AndroidManifest.xml
+│       └── java/com/example/brawldraft/
+│           ├── MainActivity.kt
+│           ├── ScreenCaptureService.kt
+│           ├── OverlayService.kt
+│           └── DraftLogic.kt
+├── build.gradle
+└── settings.gradle
