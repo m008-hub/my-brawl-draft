@@ -44,13 +44,16 @@ class ScreenCaptureService : Service() {
         val wm = getSystemService(WINDOW_SERVICE) as android.view.WindowManager
         wm.defaultDisplay.getRealMetrics(metrics)
 
+        // Snímáme jen horní část obrazovky (kde je draft)
+        val captureHeight = (metrics.heightPixels * 0.4).toInt()
+
         imageReader = ImageReader.newInstance(
-            metrics.widthPixels, metrics.heightPixels, PixelFormat.RGBA_8888, 2
+            metrics.widthPixels, captureHeight, PixelFormat.RGBA_8888, 2
         )
 
         virtualDisplay = mediaProjection?.createVirtualDisplay(
             "Capture",
-            metrics.widthPixels, metrics.heightPixels, metrics.densityDpi,
+            metrics.widthPixels, captureHeight, metrics.densityDpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
             imageReader?.surface, null, handler
         )
@@ -62,7 +65,11 @@ class ScreenCaptureService : Service() {
 
     private val captureLoop = object : Runnable {
         override fun run() {
-            captureFrame()
+            try {
+                captureFrame()
+            } catch (e: Exception) {
+                // ignorujeme chyby, aplikace nespadne
+            }
             handler.postDelayed(this, 2000)
         }
     }
@@ -84,9 +91,12 @@ class ScreenCaptureService : Service() {
                 if (text != lastText) {
                     lastText = text
                     val heroes = DraftLogic.findHeroes(text)
-                    val recommendation = DraftLogic.pickBest(heroes)
-                    OverlayService.updateRecommendation(recommendation)
+                    val recommendations = DraftLogic.pickTop3(heroes)
+                    OverlayService.updateRecommendations(recommendations)
                 }
+            }
+            .addOnFailureListener {
+                // OCR selhalo, ignorujeme
             }
     }
 
