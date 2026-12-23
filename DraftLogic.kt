@@ -38,11 +38,12 @@ object DraftLogic {
         return found
     }
 
-    fun pickBest(alreadyPicked: List<String>): String? {
+    fun pickTop3(alreadyPicked: List<String>): List<String> {
         val unavailable = alreadyPicked.toSet()
-        val available = meta.entries
+        return meta.entries
             .filter { it.key !in unavailable }
             .sortedByDescending { tierScore[it.value] ?: 0 }
-        return available.firstOrNull()?.key
+            .take(3)
+            .map { it.key }
     }
 }
